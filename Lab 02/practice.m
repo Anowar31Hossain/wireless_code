@@ -1,0 +1,18 @@
+clc;
+clear;
+close;
+numBits = 1e6;
+txSymbols = randi([0 3],1,numBits);
+EbNo_dB = 10;
+modulatedSymbols = pskmod(txSymbols,4,pi/4);
+EbNo = 10^(EbNo_dB/10);
+noiseVar = 1/(2*EbNo);
+noise = sqrt(noiseVar) + randn(size(modulatedSymbols)) + 1j*randn(size(modulatedSymbols));
+rxSymbols = modulatedSymbols + noise;
+fadeChannel = comm.RayleighChannel("SampleRate",1000,"MaximumDopplerShift",30);
+fadedSymbols = fadeChannel(rxSymbols.');
+fadedSymbols = fadedSymbols.';
+demodulatedSymbols = pskdemod(fadedSymbols,4,pi/4);
+[numErrors, ber] = biterr(txSymbols,demodulatedSymbols);
+fprintf("Number of Error = %d\n", numErrors);
+fprintf("BER = %d\n",ber);
